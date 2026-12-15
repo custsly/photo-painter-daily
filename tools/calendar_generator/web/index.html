@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#b9603b">
+  <title>拾日 · 照片日历</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="/icon.svg" alt=""><span>拾日</span><small>照片日历</small></div>
+    <div class="header-note">把喜欢的照片，一天天排好</div>
+    <button id="load">加载配置</button><button id="save">保存配置</button>
+  </header>
+  <main>
+    <aside class="panel settings">
+      <div class="eyebrow">开始制作</div><h1>把照片排进日历</h1>
+      <p class="muted">选一个照片文件夹，从想记录的那天开始。</p>
+      <label>照片文件夹<div class="input-action"><input id="photo-dir" readonly placeholder="尚未选择"><button id="choose-directory" aria-label="选择照片文件夹">选择</button><button id="scan" disabled>读取</button></div></label>
+      <div id="library-info" class="hint">先选择一个装照片的文件夹。</div>
+      <div id="scan-state" class="scan-state" role="status" aria-live="polite" hidden><span>正在读取照片和子目录…</span><progress aria-label="正在读取照片"></progress></div><hr>
+      <div class="section-title">日期范围</div>
+      <div class="two"><label>开始日期<input type="date" id="start"></label><label>结束日期<input type="date" id="end"></label></div>
+      <div class="input-action year"><input id="year" type="number" min="1" max="9999" placeholder="输入年份"><button id="whole-year">选择全年</button></div>
+      <div class="display-options"><label>画面方向<select id="orientation"><option value="portrait">竖屏 · 480 × 800</option><option value="landscape">横屏 · 800 × 480</option></select></label><label>照片显示<select id="fit"><option value="auto">智能适配</option><option value="cover">铺满画面</option><option value="contain">完整显示</option></select></label></div>
+      <label>日期分配方式<select id="mapping-mode"><option value="manual">手工安排（允许空日期）</option><option value="strict">停止生成，先补充照片</option><option value="cycle">按顺序循环使用</option><option value="hold">每张连续使用多天</option></select></label>
+      <div class="two"><label>每天照片数<input id="per-day" type="number" min="1" max="100" value="1"></label><label>每张连续天数<input id="hold-days" type="number" min="1" max="366" value="1"></label></div>
+      <button id="resolve" class="wide secondary">更新日期安排</button><button id="initialize-exif" class="wide secondary">按拍摄月日初始化</button>
+      <div id="initialization-report" class="hint" role="status"></div><hr>
+      <label>输出目录<input id="output-dir" placeholder="新建的独立输出目录"></label>
+      <label>生成范围<select id="export-policy"><option value="require_all">全部日期（空日期需先补图）</option><option value="assigned_only">只生成已安排照片的日期</option></select></label>
+      <button id="generate" class="wide primary">生成照片日历 <span>↗</span></button><progress id="progress" hidden max="100" value="0"></progress>
+      <div id="status" role="status" aria-live="polite">选好照片，就可以开始了。</div>
+    </aside>
+    <section class="selection-workspace" aria-label="照片筛选工作区">
+      <div class="workspace-heading"><div><div class="eyebrow">照片库</div><h2>挑出想留下的照片</h2><p class="muted">连拍会放在一起，相似的照片也会做个标记。最后留哪张，由你决定。</p></div><div id="selection-summary" class="selection-summary">0 张照片</div></div>
+      <div class="library-toolbar"><label>状态<select id="library-filter"><option value="all">全部照片</option><option value="unassigned">待安排</option><option value="assigned">已安排</option><option value="favorite">已收藏</option><option value="required">必选</option><option value="similar">有相似照片</option><option value="excluded">已弃用</option></select></label><label>搜索<input id="library-search" type="search" placeholder="文件名"></label><label class="check-control"><input id="select-visible" type="checkbox"> 选中当前显示</label></div>
+      <div id="bulk-actions" class="bulk-actions" hidden><strong id="selected-count">已选 0 张</strong><button data-bulk="favorite">收藏</button><button data-bulk="required">设为必选</button><button data-bulk="keep">保留并待安排</button><button data-bulk="exclude" class="danger">弃用</button><button data-bulk="clear">取消选择</button></div>
+      <div id="photo-library" class="photo-library"><div class="library-empty">照片会在这里铺开。先选一个文件夹吧。</div></div><button id="show-more" class="show-more" hidden>显示更多</button>
+    </section>
+    <aside class="detail-column">
+      <section class="preview-area"><div class="preview-heading"><div><div class="eyebrow">日历预览</div><h2 id="preview-title">这一天的样子</h2></div><span class="badge">六色图片</span></div><div class="canvas"><div id="empty-preview"><div class="empty-icon">▧</div><p>这一天还没有照片</p><small>从照片库里挑一张吧</small></div><img id="preview" hidden alt="当前日期的最终六色日历图片"></div><div class="preview-footer"><span>BMP 预览</span><span>设备显示颜色可能不同</span></div><div id="warnings" role="status"></div></section>
+      <section class="panel arrangement"><div class="section-title">当前日期安排</div><div id="arrangement-status" class="arrangement-status" role="status" aria-live="polite"></div><label>日期概览<select id="date-overview"><option value="">尚未安排照片</option></select></label><div id="empty-dates" class="hint"></div><label>当前日期<input id="active-date" type="date"></label><div class="day-nav"><button id="previous">← 前一天</button><button id="next">后一天 →</button></div><div id="day-photos" class="day-photos" aria-busy="false"><p class="muted">读取照片后显示日期安排。</p></div>
+        <div id="crop-controls" hidden><div class="section-title small">调整当前照片</div><label>照片显示<select id="item-fit"><option value="auto">智能适配</option><option value="cover">铺满画面</option><option value="contain">完整显示</option></select></label><label>水平焦点 <output id="focus-x-value">50%</output><input id="focus-x" type="range" min="0" max="1" step="0.01" value="0.5"></label><label>垂直焦点 <output id="focus-y-value">50%</output><input id="focus-y" type="range" min="0" max="1" step="0.01" value="0.5"></label><label>缩放 <output id="zoom-value">1.00×</output><input id="zoom" type="range" min="1" max="3" step="0.05" value="1"></label></div><hr>
+        <div class="section-title small">给这一天留句话</div><label>文字内容<input id="event-text" maxlength="40" placeholder="例如：海风很轻"></label><label>文字颜色<select id="event-color"><option value="black">黑色</option><option value="red">红色</option><option value="blue">蓝色</option><option value="green">绿色</option></select></label>
+      </section>
+    </aside>
+  </main>
+  <dialog id="photo-dialog" class="photo-dialog"><button id="close-photo" aria-label="关闭大图">×</button><img id="large-photo" alt="大图查看"><div id="large-caption"></div></dialog>
+  <dialog id="path-dialog"><form method="dialog"><h2 id="dialog-title">配置文件</h2><label>文件路径<input id="config-path" required placeholder="/完整路径/calendar.json"></label><div class="dialog-actions"><button value="cancel" formnovalidate>取消</button><button value="confirm" class="primary">确认</button></div></form></dialog>
+  <script src="/app.js"></script>
+</body>
+</html>

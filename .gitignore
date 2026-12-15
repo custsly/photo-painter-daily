@@ -1,0 +1,42 @@
+build
+/build-*/
+/.tools/
+/.venv/
+__pycache__/
+*.pyc
+.DS_Store
+._*
+*_output.bmp
+/outputs/
+/.pytest_cache/
+
+# Local settings and firmware outputs
+.env
+.env.*
+!.env.example
+*.uf2
+*.elf
+*.elf.map
+*.bin
+*.hex
+
+# Photo review inputs, progress, and reports
+/photos/
+/reports/
+待进一步筛选清单.csv
+快速筛选进度.json
+.快速筛选_*
+快速筛选决定_*.csv
+连拍相似分组.json
+连拍照片_逐组挑选.html
+连拍筛选选择_*.csv
+
+# Local calendar drafts and generated batches
+/calendar.json
+/exif-draft.json
+/preview.bmp
+config.resolved.json
+manifest.json
+**/pic/*.bmp
+**/preview/contact-sheet.jpg
+**/preview/first.png

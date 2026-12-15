@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>照片速筛</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#f4f1e9;background:#111615}
+*{box-sizing:border-box}body{margin:0;min-height:100vh}button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}
+header{height:96px;padding:18px 30px;display:flex;align-items:center;justify-content:space-between;gap:24px;border-bottom:1px solid #34403b;background:#17211e}
+.brand .overline{font-size:12px;letter-spacing:.2em;color:#bc9d73}.brand h1{font-size:27px;line-height:1.1;margin:5px 0 0;font-weight:600}.top-progress{min-width:320px;max-width:650px;flex:1}.top-progress .line{display:flex;justify-content:space-between;color:#c7d0c9;font-size:14px;margin-bottom:8px}.bar{height:7px;border-radius:8px;background:#34413b;overflow:hidden}.bar>span{display:block;height:100%;width:0;background:#d4ac73;transition:width .2s}.top-actions{display:flex;gap:10px;align-items:center}
+button{border:1px solid #53645a;border-radius:9px;background:#2b3b34;color:#f4f1e9;padding:10px 15px;white-space:nowrap}button:hover:not(:disabled){background:#3b5145}.button-primary{background:#d5ac74;color:#172019;border-color:#d5ac74;font-weight:700}.button-primary:hover:not(:disabled){background:#edc58d}.button-danger{background:#613a36;border-color:#a86760}.button-danger:hover:not(:disabled){background:#7c4741}.button-muted{background:#354049}
+.layout{height:calc(100vh - 96px);min-height:680px;display:grid;grid-template-columns:minmax(0,1fr) 360px}.viewer{min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#101514}.viewer-head{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:16px 26px;border-bottom:1px solid #26342e}.file-name{font-size:20px;font-weight:600;overflow-wrap:anywhere}.view-sub{color:#a8b8ac;font-size:13px;margin-top:5px}.current-pill{border:1px solid #67746a;border-radius:999px;padding:7px 13px;font-size:13px;white-space:nowrap}.current-pill.keep{color:#a7ddbc;border-color:#4a8461}.current-pill.reject{color:#f1b3a9;border-color:#a86760}.current-pill.later{color:#e6d09d;border-color:#a58a55}
+.photo-stage{position:relative;display:flex;align-items:center;justify-content:center;overflow:auto;background:radial-gradient(circle at 50% 38%,#24332c,#111715 72%)}.photo-stage img{display:block;max-width:100%;max-height:100%;object-fit:contain}.photo-stage img.zoomed{max-width:none;max-height:none;width:auto;height:auto;min-width:150%;cursor:zoom-out}.photo-stage:fullscreen{background:#080b0a}.photo-stage:fullscreen img{max-width:100vw;max-height:100vh}.photo-stage:fullscreen img.zoomed{max-width:none;max-height:none}.photo-message{position:absolute;z-index:2;padding:12px 17px;background:#17221edb;color:#e8e7dc;border-radius:9px;pointer-events:none}.hidden{display:none!important}
+.viewer-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 24px;border-top:1px solid #26342e}.nav{display:flex;align-items:center;gap:12px}.nav .position{font-variant-numeric:tabular-nums;color:#b8c3b8;min-width:86px;text-align:center}.hint{color:#91a89a;font-size:13px}
+aside{min-height:0;border-left:1px solid #344039;background:#1b2721;padding:22px;display:flex;flex-direction:column;gap:20px;overflow:auto}.section-title{font-size:12px;letter-spacing:.17em;color:#bba177;text-transform:uppercase;margin:0 0 12px}.decision-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.decision-grid button{min-height:68px;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:4px;font-weight:600}.decision-grid kbd,.shortcut kbd{font:12px ui-monospace,SFMono-Regular,monospace;color:#d7cdb5;font-weight:400}.decision-grid button.active{outline:2px solid #e7c18a}.search-block{display:grid;gap:10px}.search-block input,.search-block select{width:100%;padding:11px 12px;border:1px solid #5b7163;border-radius:8px;background:#142019;color:#f4f1e9}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{padding:12px;border:1px solid #3e5144;border-radius:9px;background:#223027}.stat strong{display:block;font-size:23px;font-variant-numeric:tabular-nums}.stat span{color:#b5c4b8;font-size:12px}.shortcut-list{display:grid;gap:9px}.shortcut{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:#dce4da}.shortcut kbd{background:#35453a;padding:3px 7px;border-radius:5px}.save-note{margin-top:auto;border-top:1px solid #405045;padding-top:16px;color:#b5c7b8;font-size:13px;line-height:1.5;min-height:50px}
+@media(max-width:1100px){header{height:auto;flex-wrap:wrap}.layout{height:auto;display:block}.viewer{height:75vh;min-height:560px}aside{border-left:0;border-top:1px solid #344039;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.save-note{margin-top:0}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="overline">PHOTO REVIEW</div><h1>照片速筛</h1></div>
+ <div class="top-progress"><div class="line"><span id="progress-label">正在读取照片清单…</span><span id="progress-count">—</span></div><div class="bar"><span id="progress-bar"></span></div></div>
+ <div class="top-actions"><button id="next-unreviewed">下一张未处理 <kbd>N</kbd></button><button id="export" class="button-primary">提交筛选清单</button></div>
+</header>
+<div class="layout">
+ <main class="viewer">
+  <div class="viewer-head"><div><div id="file-name" class="file-name">正在读取…</div><div id="view-sub" class="view-sub">原图保留在照片目录中</div></div><div id="current-pill" class="current-pill">未处理</div></div>
+  <div id="photo-stage" class="photo-stage"><div id="photo-message" class="photo-message">正在准备预览…</div><img id="photo" alt="当前照片"></div>
+  <div class="viewer-foot"><div class="nav"><button id="prev">← 上一张</button><span id="position" class="position">— / —</span><button id="next">下一张 →</button></div><div class="hint">点击照片放大查看细节 · <kbd>F</kbd> 全屏</div></div>
+ </main>
+ <aside>
+  <section><h2 class="section-title">给这张照片一个决定</h2><div class="decision-grid"><button id="keep" class="button-primary">保留 <kbd>K</kbd></button><button id="reject" class="button-danger">排除 <kbd>X</kbd></button><button id="later" class="button-muted">暂缓 <kbd>S</kbd></button><button id="undo">撤销上一步 <kbd>Z</kbd></button></div></section>
+  <section><h2 class="section-title">浏览</h2><div class="search-block"><select id="filter" aria-label="浏览范围"><option value="all">全部照片</option><option value="unreviewed">未处理</option><option value="later">暂缓</option><option value="keep">已保留</option><option value="reject">已排除</option></select><input id="search" type="search" placeholder="搜索文件名，按回车跳转" aria-label="搜索文件名"></div></section>
+  <section><h2 class="section-title">当前进度</h2><div class="stats"><div class="stat"><strong id="count-keep">0</strong><span>保留</span></div><div class="stat"><strong id="count-reject">0</strong><span>排除</span></div><div class="stat"><strong id="count-later">0</strong><span>暂缓</span></div><div class="stat"><strong id="count-unreviewed">0</strong><span>未处理</span></div></div></section>
+  <section><h2 class="section-title">快捷键</h2><div class="shortcut-list"><div class="shortcut"><span>保留 / 排除 / 暂缓</span><span><kbd>K</kbd> <kbd>X</kbd> <kbd>S</kbd></span></div><div class="shortcut"><span>上一张 / 下一张</span><span><kbd>←</kbd> <kbd>→</kbd></span></div><div class="shortcut"><span>下一张未处理</span><kbd>N</kbd></div><div class="shortcut"><span>撤销上一步</span><kbd>Z</kbd></div></div></section>
+  <div id="save-note" class="save-note" role="status" aria-live="polite">每次决定都会自动保存；提交清单不会移动照片。</div>
+ </aside>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let photos=[],decisions={},cursor=0,revision=0,token='',busy=false,zoomed=false;
+const undoStack=[];
+const label={keep:'保留',reject:'排除',later:'暂缓'};
+function current(){return photos[cursor]}
+function stateOf(index,values=decisions){return values[photos[index]?.name]||'unreviewed'}
+function matches(index,filter,values=decisions){return filter==='all'||stateOf(index,values)===filter}
+function nearby(from,direction,filter,values=decisions,wrap=false){
+ for(let index=from+direction;index>=0&&index<photos.length;index+=direction){
+  if(matches(index,filter,values))return index;
+ }
+ if(wrap)for(let index=direction>0?0:photos.length-1;index!==from;index+=direction){
+  if(matches(index,filter,values))return index;
+ }
+ return from;
+}
+function note(message){$('save-note').textContent=message}
+function photoUrl(photo,size=1800){return '/api/photo?name='+encodeURIComponent(photo.name)+'&size='+size+'&token='+encodeURIComponent(token)}
+async function api(path,payload){
+ const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Review-Token':token},body:JSON.stringify(payload)});
+ const data=await response.json();
+ if(!response.ok)throw new Error(data.error||'操作失败');
+ return data;
+}
+function refresh(){
+ if(!photos.length)return;
+ const photo=current(),decision=decisions[photo.name]||'unreviewed';
+ $('file-name').textContent=photo.name;
+ $('view-sub').textContent=(photo.captured_at?photo.captured_at.replace('T',' '):'无 EXIF 拍摄时间')+' · '+photo.width+' × '+photo.height+' · '+(photo.bytes/1048576).toFixed(1)+' MB · '+photo.format;
+ $('position').textContent=(cursor+1)+' / '+photos.length;
+ $('current-pill').textContent=label[decision]||'未处理';$('current-pill').className='current-pill '+(decision==='unreviewed'?'':decision);
+ for(const value of ['keep','reject','later'])$(''+value).classList.toggle('active',decision===value);
+ const counts={keep:0,reject:0,later:0};
+ for(const value of Object.values(decisions))counts[value]++;
+ for(const value of ['keep','reject','later'])$('count-'+value).textContent=counts[value];
+ const handled=counts.keep+counts.reject+counts.later;
+ $('count-unreviewed').textContent=photos.length-handled;
+ $('progress-label').textContent='已查看 '+handled+' / '+photos.length+' 张';
+ $('progress-count').textContent=Math.round(handled/photos.length*100)+'%';
+ $('progress-bar').style.width=handled/photos.length*100+'%';
+ $('undo').disabled=!undoStack.length||busy;
+ $('next-unreviewed').disabled=handled===photos.length||busy;
+ const image=$('photo'),identity=photo.name+':1800';
+ if(image.dataset.identity!==identity){
+  $('photo-message').textContent='正在加载预览…';$('photo-message').classList.remove('hidden');
+  image.dataset.identity=identity;image.src=photoUrl(photo);image.alt=photo.name;
+  image.classList.remove('zoomed');zoomed=false;
+ }
+}
+async function update(payload){
+ if(busy)return false;
+ busy=true;note('正在保存到报告目录…');
+ try{
+  const state=await api('/api/update',{...payload,revision});
+  decisions=state.decisions;cursor=state.cursor;revision=state.revision;
+  note('已自动保存到报告目录。提交清单不会移动照片。');refresh();return true;
+ }catch(error){
+  note('保存失败：'+error.message+'。本次决定未生效。');
+  if(error.message.includes('另一个页面'))setTimeout(()=>location.reload(),1600);
+  return false;
+ }finally{busy=false;refresh()}
+}
+async function mark(decision){
+ if(busy||!photos.length)return;
+ const photo=current(),before=decisions[photo.name]||null,oldCursor=cursor;
+ const preview={...decisions,[photo.name]:decision};
+ const next=nearby(cursor,1,$('filter').value,preview);
+ if(await update({name:photo.name,decision,cursor:next})){
+  undoStack.push({name:photo.name,decision:before,cursor:oldCursor});
+  if(undoStack.length>50)undoStack.shift();
+  refresh();
+ }
+}
+async function move(direction,filter=$('filter').value,wrap=false){
+ if(!photos.length||busy)return;
+ const next=nearby(cursor,direction,filter,decisions,wrap);
+ if(next!==cursor)await update({cursor:next});
+}
+async function undo(){
+ if(busy||!undoStack.length)return;
+ const previous=undoStack.pop();
+ if(!await update({name:previous.name,decision:previous.decision,cursor:previous.cursor}))undoStack.push(previous);
+ refresh();
+}
+async function exportList(){
+ if(busy)return;
+ busy=true;$('export').disabled=true;note('正在生成清单…');
+ try{
+  const saved=await api('/api/export',{});
+  note('已生成 '+saved.filename+'，可在报告目录查看。照片没有移动。');
+ }catch(error){note('提交失败：'+error.message)}
+ finally{busy=false;$('export').disabled=false;refresh()}
+}
+function zoom(){zoomed=!zoomed;$('photo').classList.toggle('zoomed',zoomed)}
+$('photo').addEventListener('load',()=>{$('photo-message').classList.add('hidden');const ahead=photos[cursor+1];if(ahead)new Image().src=photoUrl(ahead)});
+$('photo').addEventListener('error',()=>{$('photo-message').textContent='预览加载失败，可暂缓这张照片';$('photo-message').classList.remove('hidden')});
+$('photo').addEventListener('click',zoom);
+$('keep').onclick=()=>mark('keep');$('reject').onclick=()=>mark('reject');$('later').onclick=()=>mark('later');$('undo').onclick=undo;
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
+$('next-unreviewed').onclick=()=>move(1,'unreviewed',true);$('export').onclick=exportList;
+$('filter').onchange=()=>{if(!matches(cursor,$('filter').value))move(1)};
+$('search').addEventListener('keydown',async event=>{
+ if(event.key!=='Enter')return;
+ const query=event.target.value.trim().toLocaleLowerCase();if(!query)return;
+ const index=photos.findIndex(photo=>photo.name.toLocaleLowerCase().includes(query));
+ if(index<0){note('没有找到匹配的文件名。');return}
+ await update({cursor:index});$('filter').value='all';event.target.blur();
+});
+window.addEventListener('keydown',event=>{
+ if(event.metaKey||event.ctrlKey||event.altKey||event.repeat||['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;
+ const key=event.key.toLowerCase();
+ if(key==='k'){event.preventDefault();mark('keep')}
+ else if(key==='x'){event.preventDefault();mark('reject')}
+ else if(key==='s'){event.preventDefault();mark('later')}
+ else if(key==='z'){event.preventDefault();undo()}
+ else if(key==='n'){event.preventDefault();move(1,'unreviewed',true)}
+ else if(key==='arrowright'||key===' '){event.preventDefault();move(1)}
+ else if(key==='arrowleft'){event.preventDefault();move(-1)}
+ else if(key==='f'){event.preventDefault();if(document.fullscreenElement)document.exitFullscreen();else $('photo-stage').requestFullscreen()}
+});
+(async()=>{
+ try{
+  const response=await fetch('/api/bootstrap');if(!response.ok)throw new Error('无法读取照片清单');
+  const data=await response.json();photos=data.photos;decisions=data.state.decisions;cursor=data.state.cursor;revision=data.state.revision;token=data.token;
+  note('每次决定都会自动保存到报告目录；提交清单不会移动照片。');refresh();
+ }catch(error){$('photo-message').textContent='无法开始筛选：'+error.message;note('请检查照片和报告目录是否可用，然后刷新页面。')}
+})();
+</script>
+</body>
+</html>

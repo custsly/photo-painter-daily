@@ -1,0 +1,21 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "pico2-release",
+      "displayName": "PhotoPainter B / Pico 2 Release",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build",
+      "cacheVariables": {
+        "PICO_BOARD": "pico2",
+        "PICO_SDK_PATH": "${sourceDir}/third_party/pico-sdk",
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "CMAKE_POLICY_VERSION_MINIMUM": "3.5"
+      }
+    }
+  ],
+  "buildPresets": [
+    {"name": "pico2-release", "configurePreset": "pico2-release"}
+  ]
+}
